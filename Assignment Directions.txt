@@ -1,0 +1,14 @@
+Project Components:
+
+1. Database Implementation (SQLModel)
+Objective: Create a database schema to store taxonomy data. 
+
+You should define at least two tables:
+- Taxon: Holds core information (taxon ID, parent taxon ID, rank, etc.) with self-referential relationships.
+- TaxonName: Holds various names (scientific name, synonyms, etc.) associated with each taxon.
+
+Data Population:
+Write scripts to parse provided taxonomy files (for example, simplified versions of nodes.dmp and names.dmp) and populate the database.
+
+Technology:
+Python with SQLModel and SQLite.

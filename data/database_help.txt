@@ -1,0 +1,8 @@
+Nodes.dmp file populates Taxon table:
+- each row is taxon id | parent taxon id | rank
+- 9606 | 9605 | species becomes taxon_id=9606, parent_taxon_id=9605, rank="species"
+
+Names.dmp file populates TaxonName table:
+- each row is taxon id | name | name class
+- 9606 | human | | genbank common name becomes taxon_id=9606, name_txt="human", name_class="genbank common name"
+- name is just what is is called (variegated lemur vs ruffed lemur, both refer to same taxon id and therefore however differnt class)

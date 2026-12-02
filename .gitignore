@@ -1,0 +1,12 @@
+# macOS / editor junk
+.DS_Store
+~$*.xlsx
+~$*.xls
+~$*.csv
+__pycache__/
+*.pyc
+.vscode/
+*.gz
+.venv/
+.vscode/
+.git/
