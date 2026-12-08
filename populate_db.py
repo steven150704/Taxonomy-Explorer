@@ -23,6 +23,9 @@ def load_taxa(nodes_path):
         parent_taxon_id = field[1]
         rank = field[2]
 
+        if parent_taxon_id == taxon_id: # if the parent taxon id is the same as the taxon id, then it is a root node and has no parent, so set it to None
+            parent_taxon_id = None
+
         taxons.append(Taxon(taxon_id = taxon_id, parent_taxon_id = parent_taxon_id, rank = rank)) # append taxon object to list with the fields assigned to the object
     with Session(engine) as session: 
         session.add_all(taxons) # add the whole list of taxons to the session
@@ -42,7 +45,7 @@ def load_names(names_path):
     with Session(engine) as session:
         session.add_all(names)
         session.commit()
-        
+
 
 def main():
     create_db_and_tables()
