@@ -1,5 +1,5 @@
-import sys
-from database import Taxon, TaxonName, create_db_and_tables
+from sqlmodel import Session, select
+from database import Taxon, TaxonName, create_db_and_tables, engine
 
 nodes_path = "data/small_nodes.dmp"
 names_path = "data/small_names.dmp"
@@ -15,7 +15,6 @@ def parse_dmp(path):
             rows.append(line.strip("\t|\n").split("\t|\t")) # strip whitespace and split by tab and pipe
     return rows # returns the rows as a list of lists
 
-# figure out how to properly import session, from database module or as a new module
 def load_taxa(nodes_path):
     taxons = []
     for field in parse_dmp(nodes_path): # iterate over each
@@ -30,24 +29,32 @@ def load_taxa(nodes_path):
         session.commit()
     
 
-# same thing but different fields and additional row (just dont assign it to anything)
 def load_names(names_path):
     names = []
     for field in parse_dmp(names_path):
         taxon_id = field [0]
         name = field [1]
+        unique_name = field [2]
         name_class = field [3]        
 
-        names.append(TaxonName(taxon_id = taxon_id, name = name, name_class = name_class))
+        names.append(TaxonName(taxon_id = taxon_id, name = name, unique_name = unique_name, name_class = name_class))
 
     with Session(engine) as session:
         session.add_all(names)
         session.commit()
+        
 
 def main():
     create_db_and_tables()
-    ###################
-    'is there a way that I can check if the db is already made/populated?'
-    ###################
+    with Session(engine) as session:
+        first_taxon = session.exec(select(Taxon).limit(1)).first() # check if there is already a taxon in the database
+
+        if first_taxon: # if there is a taxon, return
+            return
+
     load_taxa(nodes_path)
     load_names(names_path)
+
+
+if __name__ == "__main__":
+    main()
