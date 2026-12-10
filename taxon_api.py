@@ -55,7 +55,18 @@ def get_children_taxa(session, taxon_id):
 
     children_list = [{"taxon_id": child.taxon_id, "rank": child.rank, "scientific_name": get_scientific_name(session, child.taxon_id)} for child in children]
     return children_list
-    
+
+# helper function to get the search condition based on the mode and keyword
+def get_search_condition(keyword, mode):
+    column = TaxonName.name # serach name column
+    if mode == "contains": # if the mode is contains, return the column contains the keyword
+        return column.contains(keyword, autoescape=True) # return condition that references the column
+    elif mode == "starts_with":  # if the mode is starts_with, return the column starts with the keyword
+        return column.startswith(keyword, autoescape=True)
+    else: # if the mode is ends_with, return the column ends with the keyword
+        return column.endswith(keyword, autoescape=True)
+
+
 @app.get('/taxa')
 def get_taxon(tax_id: int,session: Session = Depends(get_session)):
 
@@ -75,3 +86,36 @@ def get_taxon(tax_id: int,session: Session = Depends(get_session)):
     }
 
 
+@app.get("/search")
+def search_names(keyword: str, mode: str = 'Contains', page: int = Query(1, ge=1), per_page: int = Query(10, ge=1, le=100), session: Session = Depends(get_session)):
+
+    # raise error if mode is not one of the three options, however it should be because will be a dropdown menu in the front end
+    mode = mode.lower() # remove case sensitivity
+    if mode not in ("contains", "starts_with", "ends_with"):
+        raise HTTPException(
+            status_code=400,
+            detail="mode must be 'contains', 'starts_with', or 'ends_with'",
+        )
+
+    # find the search condition based on the mode and keyword
+    condition = get_search_condition(keyword, mode)
+
+    # total matches, used for counter on page
+    total = len(session.exec(select(TaxonName).where(condition)).all())
+
+    # only the rows for the requested page
+    rows = session.exec(
+        select(TaxonName).where(condition).order_by(TaxonName.name, TaxonName.id).offset((page - 1) * per_page).limit(per_page)
+    ).all() # take into account per page and page number to return the correct rows
+
+    results = [{"taxon_id": row.taxon_id, "name": row.name, "name_class": row.name_class} for row in rows]
+
+    return {
+            "keyword": keyword,
+            "mode": mode,
+            "page": page,
+            "per_page": per_page,
+            "total": total,
+            "total_pages": math.ceil(total / per_page),
+            "results": results
+        }
