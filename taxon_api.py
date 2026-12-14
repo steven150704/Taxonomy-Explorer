@@ -26,12 +26,12 @@ def get_scientific_name(session: Session, taxon_id: int):
     else:
         return None
 
+# return the list of names for that taxon
 def get_names(session, tax_id):
     names = session.exec(
             select(TaxonName).where(TaxonName.taxon_id == tax_id)
         ).all() # return all matching rows
 
-    # return the list of names for that taxon
     return [{ "name": name.name, "name_class": name.name_class} for name in names] # for each name in names list, create new list containing dict with name and the class
 
 def get_parent_taxon(session, taxon):
