@@ -2,7 +2,7 @@
 
 Taxonomy Explorer is a full-stack web application for searching and navigating taxonomic data from the NCBI Taxonomy database. Users can search organism names, browse paginated matches, and explore relationships between taxa by navigating to parent and child taxa.
 
-This project was developed as the final project for BINF 6200 (Bioinformatics Programming) at Northeastern University. It uses a deliberately small subset of NCBI Taxonomy data to demonstrate database design, API development, and an interactive frontend. It is a course project and prototype, not a full-scale deployment of the complete NCBI taxonomy.
+Developed as the final project for BINF 6200 (Bioinformatics Programming) at Northeastern University.
 
 ## Features
 
