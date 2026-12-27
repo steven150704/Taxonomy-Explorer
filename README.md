@@ -1,14 +1,14 @@
-# Taxonomy Browser
+# Taxonomy Explorer
 
-A full-stack web application for searching and browsing NCBI taxonomy data. Search any organism name, then explore its place in the tree of life by walking up through its parents and down through its children.
+Taxonomy Explorer is a full-stack web application for searching and navigating taxonomic data from the NCBI Taxonomy database. Users can search organism names, browse paginated matches, and explore relationships between taxa by navigating to parent and child taxa.
 
-Originally built as the final project for BINF6200 (Bioinformatics Programming).
+This project was developed as the final project for BINF 6200 (Bioinformatics Programming) at Northeastern University. It uses a deliberately small subset of NCBI Taxonomy data to demonstrate database design, API development, and an interactive frontend. It is a course project and prototype, not a full-scale deployment of the complete NCBI taxonomy.
 
 ## Features
 
 - **Flexible name search:** match names that contain, start with, or end with a keyword.
 - **Paginated results:** Previous/Next navigation with a running total and page counter.
-- **Taxon detail pages:** rank, scientific name, every known name (common names, synonyms, etc.), a link to the parent, and a table of children.
+- **Taxon detail pages:** rank, parent taxon, child taxa, and recorded names such as scientific names, common names, and synonyms. The API response also includes the taxon's scientific name.
 - **Tree navigation:** click through parents and children to move around the taxonomy.
 - **Search context preserved:** "Back to Search Results" returns to the exact search you came from, even after several clicks through the tree.
 - **REST API:** the same data is available directly through two documented endpoints (interactive docs at `/docs`).
@@ -42,6 +42,12 @@ Originally built as the final project for BINF6200 (Bioinformatics Programming).
 
 ## Architecture
 
+The application is organized into three layers: a SQLite database, a FastAPI backend, and a Dash frontend. Each layer has a separate responsibility:
+
+1. **Data loading:** `populate_db.py` reads the NCBI-format `nodes.dmp` and `names.dmp` files and loads taxon and name records into SQLite.
+2. **Backend API:** FastAPI uses SQLModel to query the database and exposes endpoints for taxon details and name searches.
+3. **Frontend:** The Dash application sends HTTP requests to the API and renders search results, taxon details, and navigation links. It does not access the database directly.
+
 ```mermaid
 flowchart LR
     D["nodes.dmp / names.dmp"] -->|populate_db.py| DB[("SQLite<br/>taxonomy.db")]
@@ -49,7 +55,7 @@ flowchart LR
     UI["Dash frontend<br/>:8050"] -->|HTTP requests| API
 ```
 
-The frontend never touches the database. It only calls the API, so each layer can be developed and tested on its own.
+Keeping the frontend separate from the database means the interface interacts with taxonomic data through the API rather than issuing database queries itself.
 
 ### Data model
 
@@ -121,8 +127,8 @@ The two tables reflect how the data works. A taxon has many names (taxon 9606 is
 ### Installation
 
 ```bash
-git clone <repository-url>
-cd <repository-folder>
+git clone https://github.com/steven150704/Taxonomy-Explorer.git
+cd Taxonomy-Explorer
 
 python3 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
@@ -191,10 +197,10 @@ The frontend expects the API at `http://localhost:8080` (the `API_BASE` setting 
 
 ## Limitations and Future Work
 
-- The included data is a small subset of the NCBI taxonomy (659 taxa and 1,251 names), which keeps the demo fast and self-contained.
-- The search total is computed by loading all matching rows. A SQL `COUNT` would scale better.
-- Scientific names for the parent and each child are fetched with separate queries. A join would reduce database round trips on large trees.
-- No automated tests yet. Adding API tests with FastAPI's `TestClient` is a natural next step.
+- **Limited dataset:** The included database contains a small subset of NCBI Taxonomy (659 taxa and 1,251 names). This keeps the course-project demonstration compact, but it does not represent the complete NCBI taxonomy.
+- **Search performance:** The total number of matches is calculated by loading all matching rows. A SQL `COUNT` query would be more efficient as the dataset grows.
+- **Database query efficiency:** Scientific names for parent and child taxa are retrieved with separate queries. Joins could reduce the number of database queries for larger datasets.
+- **Testing:** The project does not currently include automated tests. API tests using FastAPI's `TestClient` would be a useful next addition.
 
 ## Data Source
 
