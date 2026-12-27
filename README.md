@@ -23,6 +23,23 @@ Originally built as the final project for BINF6200 (Bioinformatics Programming).
 | Frontend | Dash, `requests` |
 | Language | Python 3.14 |
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="images/search_results_human.png" alt="Search results for human" width="100%" />
+      <br />
+      <strong>Taxonomy Search Results</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="images/human_taxon_detail.png" alt="Human taxon detail page" width="100%" />
+      <br />
+      <strong>Human Taxon Details</strong>
+    </td>
+  </tr>
+</table>
+
 ## Architecture
 
 ```mermaid
